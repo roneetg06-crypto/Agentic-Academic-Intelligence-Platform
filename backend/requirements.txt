@@ -1,6 +1,7 @@
 fastapi
 uvicorn[standard]
-pydantic
+pydantic[email]
+pydantic[email]
 pydantic-settings
 sqlalchemy>=2
 alembic
@@ -8,13 +9,17 @@ psycopg[binary]
 pgvector
 python-jose[cryptography]
 passlib[bcrypt]
+bcrypt==4.0.1
 python-multipart
 langgraph
 langchain-core
-openai
+groq
 tenacity
 pypdf
 sentence-transformers
 pytest
+pytest-cov
 httpx
 python-dotenv
+reportlab
+fastmcp

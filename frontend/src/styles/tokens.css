@@ -1,0 +1,45 @@
+:root {
+  --bg: #EEF4FB;
+  --surface: #FFFFFF;
+  --surface-tint: #E8EFFA;
+  --navy-900: #0F2F5E;
+  --primary: #0F4C97;
+  --primary-hover: #0B3E7D;
+  --accent: #F47B2A;
+  --text: #14284B;
+  --text-muted: #5B6B8A;
+  --border: #C9D8EE;
+  --success: #1E8E5A;
+  --warning: #D98A1F;
+  --danger: #C23B3B;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-fade {
+  animation: pageFadeIn 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-fade {
+    animation: none;
+  }
+}
