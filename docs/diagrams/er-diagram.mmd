@@ -1,0 +1,83 @@
+erDiagram
+    users ||--o| students : "has profile"
+    users ||--o{ subjects : "teaches"
+    users ||--o{ interventions : "creates/reviews"
+    users ||--o{ audit_logs : "performs"
+    students ||--o{ attendance_records : "has"
+    students ||--o{ internal_marks : "has"
+    students ||--o{ interventions : "receives"
+    subjects ||--o{ attendance_records : "tracks"
+    subjects ||--o{ internal_marks : "evaluates"
+    subjects ||--o{ interventions : "relates to"
+
+    users {
+        uuid id PK
+        string email UK
+        string password_hash
+        string full_name
+        enum role
+        boolean is_active
+        datetime created_at
+    }
+    students {
+        uuid id PK
+        uuid user_id FK
+        string roll_number UK
+        string department
+        int semester
+        string section
+    }
+    subjects {
+        uuid id PK
+        string code UK
+        string name
+        string department
+        int semester
+        uuid faculty_id FK
+    }
+    attendance_records {
+        uuid id PK
+        uuid student_id FK
+        uuid subject_id FK
+        date date
+        enum status
+    }
+    internal_marks {
+        uuid id PK
+        uuid student_id FK
+        uuid subject_id FK
+        string assessment_name
+        float marks_obtained
+        float max_marks
+        datetime created_at
+    }
+    interventions {
+        uuid id PK
+        uuid student_id FK
+        uuid created_by FK
+        uuid subject_id FK
+        text risk_reason
+        jsonb plan_json
+        enum status
+        uuid reviewed_by FK
+        datetime reviewed_at
+        datetime created_at
+    }
+    policy_chunks {
+        uuid id PK
+        string document_name
+        int page_number
+        int chunk_index
+        text content
+        vector embedding
+        datetime created_at
+    }
+    audit_logs {
+        uuid id PK
+        uuid user_id FK
+        string action
+        string resource
+        jsonb details
+        string ip_address
+        datetime created_at
+    }

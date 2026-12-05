@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant U as User (Browser)
+    participant API as FastAPI (/api/v1/chat)
+    participant LG as LangGraph Router
+    participant LLM as Groq LLM
+    participant T as Read-Only Tool
+    participant DB as Supabase Postgres
+
+    U->>API: POST /chat {message} + Bearer JWT
+    API->>API: Verify JWT, check rate limit (20/min)
+    API->>LG: run_router(db, user, message, token)
+    LG->>LLM: classify(question)
+    LLM-->>LG: {agent, mode, roll_number}
+    LG->>LG: Deterministic Role Gate (Python)
+    LG->>T: Execute tool with authenticated user
+    T->>DB: RBAC-checked SQL / pgvector query
+    DB-->>T: Deterministic rows / chunks
+    T-->>LG: Plain JSON result
+    LG->>LLM: Format grounded answer (temp=0)
+    LLM-->>LG: Final answer + citations
+    LG-->>API: Final state + trace
+    API->>DB: Write audit_logs (no full text)
+    API-->>U: {answer, agent_used, citations, data, trace_id}

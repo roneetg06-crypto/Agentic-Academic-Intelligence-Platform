@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph Ingestion["Offline / HOD Upload"]
+        PDF["Policy PDF"] --> EXT["extract_pages (pypdf)"]
+        EXT --> CHK["chunk_page (800 chars, 150 overlap)"]
+        CHK --> EMB1["all-MiniLM-L6-v2 (384-dim)"]
+        EMB1 --> INS["Bulk insert into policy_chunks"]
+    end
+
+    subgraph Query["Query Time"]
+        UQ["User Question"] --> EMB2["embed_query (384-dim)"]
+        EMB2 --> SIM["pgvector HNSW cosine search"]
+        SIM -->|"empty"| NF["'Not found in official policy.'"]
+        SIM -->|"chunks found"| LLM["Groq LLM (temp=0) + citation check"]
+        LLM --> ANS["Grounded Answer + [Document, p.X]"]
+    end

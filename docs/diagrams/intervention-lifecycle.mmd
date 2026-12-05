@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> PENDING_APPROVAL: EarlyWarningAgent / Faculty / HOD drafts plan
+    PENDING_APPROVAL --> PENDING_APPROVAL: Faculty/HOD edits plan (PATCH)
+    PENDING_APPROVAL --> APPROVED: Faculty/HOD approves (POST /approve)
+    PENDING_APPROVAL --> REJECTED: Faculty/HOD rejects with reason (POST /reject)
+    APPROVED --> [*]: Visible to Student (/students/me/interventions)
+    REJECTED --> [*]: Hidden from Student

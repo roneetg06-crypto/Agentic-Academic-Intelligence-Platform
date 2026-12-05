@@ -1,0 +1,23 @@
+flowchart LR
+    UI["Web UI (Student / Faculty / HOD)"] --> FE["React Frontend (Vercel)"]
+    FE -->|HTTPS + JWT| API["FastAPI Backend (Render)<br/>Auth, RBAC, Rate Limit, Audit"]
+    API --> RE["Deterministic Rules Engine<br/>(Python + SQL)"]
+    API --> LG["LangGraph Router"]
+    LG --> A1["Early-Warning Agent"]
+    LG --> A2["Policy RAG Agent"]
+    LG --> A3["Academic Query Agent"]
+    A1 --> TOOLS["Agent Tools<br/>(Direct or FastMCP)"]
+    A2 --> TOOLS
+    A3 --> TOOLS
+    TOOLS --> DB[("Supabase PostgreSQL<br/>+ pgvector")]
+    A1 -.->|Structured JSON| GROQ["Groq LLM API"]
+    A2 -.->|Grounded Answer| GROQ
+    A3 -.->|Intent + Formatting| GROQ
+    LG -.->|Classify| GROQ
+
+    classDef navy fill:#0F2F5E,color:#FFFFFF,stroke:#0F2F5E
+    classDef primary fill:#0F4C97,color:#FFFFFF,stroke:#0F4C97
+    classDef accent fill:#F47B2A,color:#FFFFFF,stroke:#F47B2A
+    class UI,DB navy
+    class FE,API,RE,LG,A1,A2,A3,TOOLS primary
+    class GROQ accent

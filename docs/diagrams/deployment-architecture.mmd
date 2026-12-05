@@ -1,0 +1,13 @@
+flowchart LR
+    GH["GitHub Repository"] -->|Build Dockerfile| R["Render Web Service<br/>FastAPI + LangGraph + FastMCP"]
+    GH -->|Vite Build| V["Vercel Static Hosting<br/>React Frontend"]
+    V -->|VITE_API_URL| R
+    R -->|DATABASE_URL| SB[("Supabase PostgreSQL<br/>+ pgvector")]
+    R -->|GROQ_API_KEY| GQ["Groq Cloud API"]
+
+    classDef navy fill:#0F2F5E,color:#FFFFFF,stroke:#0F2F5E
+    classDef primary fill:#0F4C97,color:#FFFFFF,stroke:#0F4C97
+    classDef accent fill:#F47B2A,color:#FFFFFF,stroke:#F47B2A
+    class GH,SB navy
+    class R,V primary
+    class GQ accent
