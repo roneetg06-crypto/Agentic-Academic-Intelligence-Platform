@@ -1,10 +1,12 @@
 import logging
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from agents.llm_client import GroqClient
 from api.core.config import get_settings
 from api.routers.academic import router as academic_router
 from api.routers.audit import router as audit_router
@@ -19,8 +21,33 @@ settings = get_settings()
 
 is_prod = settings.ENVIRONMENT == "production"
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        client = GroqClient(timeout=10.0)
+        client._client.chat.completions.create(
+            model=client.model,
+            messages=[{"role": "user", "content": "ping"}],
+            max_tokens=5,
+        )
+        app.state.llm_status = "up"
+        app.state.llm_error = None
+        logger.info("Startup Groq LLM check passed (model=%s).", client.model)
+    except Exception as exc:
+        app.state.llm_status = "down"
+        app.state.llm_error = f"{type(exc).__name__}: model={getattr(settings, 'GROQ_MODEL', '')}"
+        logger.error(
+            "Startup Groq LLM check failed (base_url=%s, model=%s): %s",
+            getattr(settings, "GROQ_BASE_URL", ""),
+            getattr(settings, "GROQ_MODEL", ""),
+            type(exc).__name__,
+        )
+    yield
+
+
 app = FastAPI(
     title="RRR AI",
+    lifespan=lifespan,
     docs_url=None if is_prod else "/docs",
     redoc_url=None if is_prod else "/redoc",
     openapi_url=None if is_prod else "/openapi.json",

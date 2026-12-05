@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -8,11 +8,13 @@ router = APIRouter(tags=["health"])
 
 
 @router.get("/health")
-def health_check(db: Session = Depends(get_db)) -> dict[str, str]:
-    """Check API and database connectivity."""
+def health_check(request: Request, db: Session = Depends(get_db)) -> dict[str, str | None]:
+    """Check API, database, and LLM connectivity."""
     db_status = "up"
     try:
         db.execute(text("SELECT 1"))
     except Exception:
         db_status = "down"
-    return {"status": "ok", "db": db_status}
+    llm_status = getattr(request.app.state, "llm_status", "unknown")
+    llm_error = getattr(request.app.state, "llm_error", None)
+    return {"status": "ok", "db": db_status, "llm": llm_status, "llm_error": llm_error}

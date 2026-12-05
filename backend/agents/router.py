@@ -1,3 +1,4 @@
+import logging
 import re
 from typing import Any, Literal
 
@@ -24,9 +25,59 @@ class RouterDecision(BaseModel):
     roll_number: str | None = None
 
 
+logger = logging.getLogger(__name__)
+
+_POLICY_KEYWORDS = (
+    "minimum",
+    "requirement",
+    "eligible",
+    "eligibility",
+    "rule",
+    "policy",
+    "detain",
+    "detention",
+    "condonation",
+    "syllabus",
+    "credits",
+    "grading",
+    "handbook",
+    "regulation",
+)
+
+_SUBJECT_INDICATORS = (
+    "cs301",
+    "cs302",
+    "cs303",
+    "cs304",
+    "cs305",
+    "cs306",
+    "dbms",
+    "operating system",
+    "computer network",
+    "machine learning",
+    "software engineering",
+)
+
+
+def _safe_llm_error_message(exc: Exception) -> str:
+    msg = str(exc).lower()
+    if "429" in msg or "rate" in msg:
+        return "The AI service is currently rate limited. Please try again shortly."
+    if "timeout" in msg or "timed out" in msg:
+        return "The AI service timed out. Please try again."
+    if "404" in msg or "model" in msg:
+        return "The configured AI model is unavailable."
+    return "The AI service is temporarily unreachable."
+
+
 def _keyword_fallback(question: str) -> RouterDecision:
     q = question.lower()
-    if any(k in q for k in ("rule", "policy", "syllabus", "eligib", "detain")):
+    has_roll = bool(re.search(r"\b\d{2}[a-z]{2,5}\d{3}\b", q))
+    has_personal = bool(re.search(r"\b(my|mera|meri|mere)\b", q))
+    has_subject = any(s in q for s in _SUBJECT_INDICATORS)
+    has_student_or_subject = has_roll or has_personal or has_subject
+
+    if any(k in q for k in _POLICY_KEYWORDS) and not has_student_or_subject:
         return RouterDecision(agent="policy")
     if any(k in q for k in ("attendance", "marks", "percent")):
         return RouterDecision(agent="academic")
@@ -105,10 +156,11 @@ def policy_node(state: RouterState, config: RunnableConfig) -> dict[str, Any]:
             "citations": [c.model_dump() for c in res.citations],
             "trace": trace,
         }
-    except Exception:
+    except Exception as exc:
+        logger.exception("PolicyAgent failed")
         return {
             "agent_used": "policy",
-            "answer": "Unable to process policy request right now.",
+            "answer": _safe_llm_error_message(exc),
             "error": "policy_agent_error",
             "trace": trace,
         }
@@ -143,10 +195,11 @@ def academic_node(state: RouterState, config: RunnableConfig) -> dict[str, Any]:
             "data": res.data,
             "trace": trace,
         }
-    except Exception:
+    except Exception as exc:
+        logger.exception("AcademicAgent failed")
         return {
             "agent_used": "academic",
-            "answer": "Unable to process academic query right now.",
+            "answer": _safe_llm_error_message(exc),
             "error": "academic_agent_error",
             "trace": trace,
         }
@@ -188,10 +241,11 @@ def early_warning_node(state: RouterState, config: RunnableConfig) -> dict[str, 
             "error": "permission_denied",
             "trace": trace,
         }
-    except Exception:
+    except Exception as exc:
+        logger.exception("EarlyWarningAgent failed")
         return {
             "agent_used": "early_warning",
-            "answer": "Unable to process early-warning request right now.",
+            "answer": _safe_llm_error_message(exc),
             "error": "early_warning_agent_error",
             "trace": trace,
         }

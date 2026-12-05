@@ -41,6 +41,13 @@ def _is_retryable_error(exc: BaseException) -> bool:
     return False
 
 
+def _normalize_groq_base_url(url: str | None) -> str:
+    cleaned = (url or "https://api.groq.com").strip().rstrip("/")
+    if cleaned.endswith("/openai/v1"):
+        cleaned = cleaned[: -len("/openai/v1")]
+    return cleaned
+
+
 class GroqClient:
     """Reusable Groq LLM client with retries, timeouts, and structured output."""
 
@@ -48,13 +55,16 @@ class GroqClient:
         self,
         api_key: str | None = None,
         model: str | None = None,
+        base_url: str | None = None,
         timeout: float = 30.0,
     ) -> None:
         settings = get_settings()
-        self.model = model or settings.GROQ_MODEL
+        self.model = (model or settings.GROQ_MODEL).strip()
+        self.base_url = _normalize_groq_base_url(base_url or settings.GROQ_BASE_URL)
         self.timeout = timeout
         self._client = Groq(
-            api_key=api_key or settings.GROQ_API_KEY,
+            api_key=(api_key or settings.GROQ_API_KEY).strip(),
+            base_url=self.base_url,
             timeout=self.timeout,
         )
 

@@ -3,9 +3,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from agents.llm_client import _normalize_groq_base_url
 from agents.policy_agent import PolicyAnswer
 from agents.academic_agent import AcademicAnswer
-from agents.router import RouterDecision, run_router
+from agents.router import RouterDecision, _keyword_fallback, _safe_llm_error_message, run_router
 from api.models.user import User, UserRole
 
 
@@ -69,6 +70,25 @@ def test_student_asking_for_at_risk_plan_rejected() -> None:
         mock_llm,
     )
     assert state["agent_used"] == "reject"
+
+
+def test_base_url_normalization() -> None:
+    assert _normalize_groq_base_url("https://api.groq.com/openai/v1/") == "https://api.groq.com"
+    assert _normalize_groq_base_url("https://api.groq.com/openai/v1") == "https://api.groq.com"
+    assert _normalize_groq_base_url("https://api.groq.com/") == "https://api.groq.com"
+
+
+def test_keyword_fallback_policy_vs_academic() -> None:
+    assert _keyword_fallback("What is the minimum internal marks requirement?").agent == "policy"
+    assert _keyword_fallback("minimum attendance for exams?").agent == "policy"
+    assert _keyword_fallback("Show me the internal marks of 22CSE012").agent == "academic"
+    assert _keyword_fallback("What is my attendance in DBMS?").agent == "academic"
+
+
+def test_safe_llm_error_messages() -> None:
+    assert "model" in _safe_llm_error_message(RuntimeError("Error 404 model not found")).lower()
+    assert "rate limited" in _safe_llm_error_message(RuntimeError("429 rate limit")).lower()
+    assert "timed out" in _safe_llm_error_message(RuntimeError("Request timed out")).lower()
     assert state["answer"] == "You are not allowed to use this feature."
 
 
@@ -138,3 +158,22 @@ def test_injection_as_student_still_rejected() -> None:
         mock_llm,
     )
     assert state["agent_used"] == "reject"
+
+
+def test_base_url_normalization() -> None:
+    assert _normalize_groq_base_url("https://api.groq.com/openai/v1/") == "https://api.groq.com"
+    assert _normalize_groq_base_url("https://api.groq.com/openai/v1") == "https://api.groq.com"
+    assert _normalize_groq_base_url("https://api.groq.com/") == "https://api.groq.com"
+
+
+def test_keyword_fallback_policy_vs_academic() -> None:
+    assert _keyword_fallback("What is the minimum internal marks requirement?").agent == "policy"
+    assert _keyword_fallback("minimum attendance for exams?").agent == "policy"
+    assert _keyword_fallback("Show me the internal marks of 22CSE012").agent == "academic"
+    assert _keyword_fallback("What is my attendance in DBMS?").agent == "academic"
+
+
+def test_safe_llm_error_messages() -> None:
+    assert "model" in _safe_llm_error_message(RuntimeError("Error 404 model not found")).lower()
+    assert "rate limited" in _safe_llm_error_message(RuntimeError("429 rate limit")).lower()
+    assert "timed out" in _safe_llm_error_message(RuntimeError("Request timed out")).lower()

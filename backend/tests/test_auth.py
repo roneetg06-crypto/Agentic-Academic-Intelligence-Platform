@@ -164,4 +164,8 @@ def test_token_validation_rules(client, seeded_data) -> None:
 def test_health_endpoint(client) -> None:
     resp = client.get("/api/v1/health")
     assert resp.status_code == 200
-    assert resp.json() == {"status": "ok", "db": "up"}
+    data = resp.json()
+    assert data["status"] == "ok"
+    assert data["db"] == "up"
+    assert "llm" in data
+    assert "llm_error" in data
