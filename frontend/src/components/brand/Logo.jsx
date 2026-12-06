@@ -35,7 +35,7 @@ export function Logo({ size = 36, variant = 'full' }) {
             className="font-bold tracking-wider"
             style={{ color: '#F47B2A', fontSize: Math.round(size * 0.45) }}
           >
-            RRR
+            AU 
           </span>
           <span
             className="font-semibold tracking-[0.22em]"
