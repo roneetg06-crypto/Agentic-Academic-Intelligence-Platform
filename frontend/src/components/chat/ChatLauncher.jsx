@@ -10,7 +10,7 @@ export function ChatLauncher() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open RRR Assistant"
+        aria-label="Open AI Assistant"
         className="fixed bottom-6 right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-button transition-transform hover:scale-105 hover:bg-primary-hover"
       >
         <MessageSquare className="h-5 w-5" />

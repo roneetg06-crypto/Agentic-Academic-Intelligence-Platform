@@ -138,7 +138,7 @@ export function StudentDashboard() {
         </div>
         <Button variant="secondary" onClick={() => navigate('/chat')}>
           <MessageSquare className="h-4 w-4" />
-          Ask RRR AI
+          Ask AI Assistant
         </Button>
       </div>
 
@@ -270,7 +270,7 @@ export function StudentDashboard() {
       <button
         type="button"
         onClick={() => navigate('/chat')}
-        aria-label="Open RRR AI Assistant"
+        aria-label="Open AI Assistant"
         className="fixed bottom-6 right-6 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-button transition-transform hover:scale-105 hover:bg-primary-hover"
       >
         <MessageSquare className="h-5 w-5" />

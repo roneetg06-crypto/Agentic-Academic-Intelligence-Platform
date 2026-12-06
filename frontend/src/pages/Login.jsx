@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
-import { Logo } from '../components/brand/Logo';
+import { AdityaUniversityLogo, CampusConnectLogo } from '../components/brand/Logo';
 import { Footer } from '../components/layout/Footer';
 import { Button, Input } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -97,13 +97,13 @@ export function Login() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
       <div className="mx-auto w-full max-w-[1200px] px-6 pt-6">
-        <Logo size={36} variant="full" />
+        <AdityaUniversityLogo size={38} />
       </div>
 
       <main className="page-fade mx-auto grid w-full max-w-[1200px] flex-1 items-center gap-12 px-6 py-10 lg:grid-cols-2">
         {/* Left half (hidden on mobile) */}
         <div className="hidden flex-col items-start lg:flex">
-          <Logo size={56} variant="full" />
+          <CampusConnectLogo size={56} showAssistant />
           <p className="mt-4 max-w-md text-lg font-medium text-navy-900">
             Know the Rules. Track the Records. Lead the Recovery.
           </p>

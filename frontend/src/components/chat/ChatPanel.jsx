@@ -147,7 +147,7 @@ export function ChatPanel({ onClose, fullHeight = false }) {
         <div className="flex items-center gap-3">
           <Logo size={28} variant="mark" />
           <div>
-            <h2 className="text-sm font-semibold text-navy-900">RRR Assistant</h2>
+            <h2 className="text-sm font-semibold text-navy-900">AI Assistant</h2>
             <p className="text-xs text-muted">Rules, attendance and marks</p>
           </div>
         </div>

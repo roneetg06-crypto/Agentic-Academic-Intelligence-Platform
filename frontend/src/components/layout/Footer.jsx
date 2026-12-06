@@ -1,11 +1,11 @@
-import { Logo } from '../brand/Logo';
+import { CampusConnectLogo } from '../brand/Logo';
 
 export function Footer() {
   return (
     <footer className="bg-navy-900 text-white/70">
       <div className="mx-auto grid max-w-[1200px] gap-6 px-6 py-8 md:grid-cols-2 md:items-center">
         <div className="space-y-2">
-          <Logo size={32} variant="light" />
+          <CampusConnectLogo size={34} variant="light" />
           <p className="text-xs text-white/70">
             Know the Rules. Track the Records. Lead the Recovery.
           </p>
@@ -24,7 +24,7 @@ export function Footer() {
             </a>
           </div>
           <p className="text-white/50">
-            © {new Date().getFullYear()} RRR AI Academic Management Platform.
+            © {new Date().getFullYear()} Aditya University — Campus Connect AI Assistant.
           </p>
         </div>
       </div>

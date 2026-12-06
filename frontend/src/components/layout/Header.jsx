@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ChevronDown, LogOut, Menu, User, X } from 'lucide-react';
-import { Logo } from '../brand/Logo';
+import { AdityaUniversityLogo } from '../brand/Logo';
 import { Badge } from '../ui/Badge';
 import { useAuth } from '../../context/AuthContext';
 
@@ -44,7 +44,7 @@ export function Header() {
     <header className="sticky top-0 z-40 h-[72px] border-b border-border bg-surface">
       <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between px-6">
         <Link to="/" className="focus-visible:outline-none">
-          <Logo size={36} variant="full" />
+          <AdityaUniversityLogo size={36} />
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
